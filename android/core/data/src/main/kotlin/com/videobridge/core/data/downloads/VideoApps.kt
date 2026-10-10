@@ -14,6 +14,12 @@ fun interface InstalledVideoApps {
     fun installed(): List<VideoApp>
 }
 
+/**
+ * Apps that claim video links but open nothing. Fire TV ships one, so "another video app" there
+ * silently did nothing (seen on AFTNE4E43F, 2026-10-10).
+ */
+private val PLACEHOLDER_APPS = setOf("com.amazon.dummy.gallery")
+
 /** Finds the apps on this device that say they can play a video link. */
 class VideoApps
 @Inject
@@ -23,7 +29,7 @@ constructor(@ApplicationContext private val context: Context) : InstalledVideoAp
         return context.packageManager
             .queryIntentActivities(probe, 0)
             .map { VideoApp(it.activityInfo.packageName, it.loadLabel(context.packageManager).toString()) }
-            .filter { it.packageName != context.packageName }
+            .filter { it.packageName != context.packageName && it.packageName !in PLACEHOLDER_APPS }
             .distinctBy { it.packageName }
             .sortedBy { it.label.lowercase() }
     }

@@ -129,7 +129,9 @@ class MainActivity : ComponentActivity() {
             // A finished download plays from the device, with no network needed.
             val downloaded = (downloads[video.id] as? DownloadStatus.Done)?.uri
             // A downloaded file always plays in Dekho: other apps cannot read this app's folder.
-            if (downloaded != null || settings.player == PlayerChoice.DEKHO) {
+            // With no real video app on the device, "another app" would open nothing: use Dekho.
+            val useDekho = settings.player == PlayerChoice.DEKHO || libraryViewModel.videoApps().isEmpty()
+            if (downloaded != null || useDekho) {
                 playing = video to (downloaded ?: video.sourceUrl)
             } else {
                 playInAnotherApp(video.sourceUrl, settings.playerPackage)
